@@ -1,69 +1,132 @@
-import Image from "next/image";
+import Link from "next/link";
+import { profile } from "@/data/profile";
+import { allTags, projects } from "@/data/projects";
+import { ProjectGrid } from "@/components/ProjectGrid";
+import { Tag } from "@/components/Tag";
+
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="border-t border-border py-16 sm:py-24">
+      <div className="mx-auto max-w-5xl px-5 sm:px-8">
+        <h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {title}
+        </h2>
+        <div className="mt-8">{children}</div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
+  const sorted = [...projects].sort(
+    (a, b) => Number(!!b.featured) - Number(!!a.featured) || b.year.localeCompare(a.year),
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <>
+      {/* Portada */}
+      <section className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-32">
+        <p className="font-mono text-sm text-accent">
+          {profile.role} · {profile.universityShort}
+        </p>
+        <h1 className="mt-4 text-4xl font-bold tracking-tight text-balance sm:text-6xl">
+          Hola, soy {profile.name}.
+        </h1>
+        <p className="mt-6 max-w-2xl text-lg text-muted text-pretty sm:text-xl">{profile.tagline}</p>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <Link
+            href="#proyectos"
+            className="inline-flex h-12 items-center justify-center rounded-lg bg-accent px-6 font-medium text-accent-foreground transition-opacity hover:opacity-90"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Ver mis proyectos
+          </Link>
+          <Link
+            href="#contacto"
+            className="inline-flex h-12 items-center justify-center rounded-lg border border-border px-6 font-medium transition-colors hover:bg-surface"
           >
-            Documentation
-          </a>
+            Contáctame
+          </Link>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <Section id="sobre-mi" title="Sobre mí">
+        <div className="grid gap-8 md:grid-cols-[2fr_1fr]">
+          <div className="space-y-4 text-muted leading-relaxed">
+            {profile.about.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+          <dl className="space-y-4 rounded-xl border border-border bg-surface p-5 text-sm">
+            <div>
+              <dt className="text-muted">Universidad</dt>
+              <dd className="font-medium">{profile.university}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Ubicación</dt>
+              <dd className="font-medium">{profile.location}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Proyectos</dt>
+              <dd className="font-medium">{projects.length}</dd>
+            </div>
+          </dl>
+        </div>
+      </Section>
+
+      <Section id="proyectos" title="Proyectos">
+        <ProjectGrid projects={sorted} tags={allTags} />
+      </Section>
+
+      <Section id="habilidades" title="Habilidades">
+        <div className="grid gap-8 sm:grid-cols-2">
+          {profile.skills.map((s) => (
+            <div key={s.group}>
+              <h3 className="font-medium">{s.group}</h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {s.items.map((item) => (
+                  <li key={item}>
+                    <Tag>{item}</Tag>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="contacto" title="Contacto">
+        <p className="max-w-2xl text-muted">
+          Estoy abierto a prácticas profesionales, colaboraciones y nuevas oportunidades. ¡No dudes en escribirme!
+        </p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <a
+            href={`mailto:${profile.email}`}
+            className="inline-flex h-12 items-center justify-center rounded-lg bg-accent px-6 font-medium text-accent-foreground transition-opacity hover:opacity-90"
+          >
+            {profile.email}
+          </a>
+          {profile.links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center justify-center rounded-lg border border-border px-6 font-medium transition-colors hover:bg-surface"
+            >
+              {link.label}
+              <span className="sr-only"> (se abre en una pestaña nueva)</span>
+            </a>
+          ))}
+        </div>
+      </Section>
+    </>
   );
 }
